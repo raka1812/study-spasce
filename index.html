@@ -1,0 +1,3103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#08090B">
+  <title>Studyspace — Ruang Belajar Pribadi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & SYSTEM VARIABLES (Warm Dark Academic Workspace)
+       ========================================================================== */
+    :root {
+      /* Surfaces */
+      --bg-page: #100B08;
+      --bg-sidebar: #15100C;
+      --surface-primary: #1B130E;
+      --surface-secondary: #24180F;
+      --surface-elevated: #2B1B11;
+      --surface-hover: #2E1E14;
+
+      /* Liquid Glass Navigation Tokens */
+      --glass-surface: rgba(32, 22, 16, 0.56);
+      --glass-border: rgba(245, 238, 231, 0.14);
+      --glass-highlight: inset 0 1px 0 rgba(255, 240, 225, 0.16);
+      --glass-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.72);
+
+      /* Borders */
+      --border-subtle: rgba(235, 210, 185, 0.09);
+      --border-strong: rgba(235, 210, 185, 0.16);
+
+      /* Typography Colors */
+      --text-primary: #F5EEE7;
+      --text-secondary: #B5A79A;
+      --text-muted: #817469;
+
+      /* Brand & Accents */
+      --accent-primary: #E87935;
+      --accent-hover: #F18B48;
+      --accent-soft: rgba(232, 121, 53, 0.14);
+      --accent-border: rgba(232, 121, 53, 0.34);
+
+      /* Semantic Status Colors */
+      --status-success: #72B88A;
+      --status-success-soft: rgba(114, 184, 138, 0.13);
+      --status-warning: #D9A65B;
+      --status-warning-soft: rgba(217, 166, 91, 0.13);
+      --status-danger: #D66F68;
+      --status-danger-soft: rgba(214, 111, 104, 0.14);
+      --status-info: #83A8C4;
+
+      /* Geometry & Spacing */
+      --radius-sm: 999px;
+      --radius-md: 24px;
+      --radius-lg: 28px;
+      --radius-pill: 999px;
+
+      /* Typography Families */
+      --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Inter', 'DM Sans', system-ui, sans-serif;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-micro: 150ms;
+      --t-nav: 220ms;
+      --t-modal: 200ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* Subtle ambient warmth at top edge (editorial depth without glow clutter) */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1100px, 100vw);
+      height: 360px;
+      background: radial-gradient(ellipse at center, rgba(232, 121, 53, 0.075) 0%, rgba(16, 11, 8, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       LAYOUT SHELL & LIQUID GLASS NAVIGATION
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header & Liquid Glass Capsule (Desktop) */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-secondary);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: var(--accent-primary);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 225, 0.08);
+    }
+
+    /* Desktop Frosted Glass Capsule Navigation with Smooth Draggable Slider */
+    .glass-nav-desktop {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--glass-shadow), var(--glass-highlight);
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .nav-slider-thumb {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 0;
+      border-radius: var(--radius-pill);
+      background: var(--accent-primary);
+      box-shadow: 0 4px 14px rgba(232, 121, 53, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 280ms var(--ease-out), width 280ms var(--ease-out);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-nav-desktop.is-dragging .nav-slider-thumb,
+    .glass-nav-mobile.is-dragging .nav-slider-thumb {
+      transition: none;
+    }
+
+    .nav-pill {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color var(--t-nav) var(--ease-out),
+                  transform var(--t-micro) var(--ease-out);
+      white-space: nowrap;
+      min-height: 36px;
+    }
+
+    .nav-pill:hover:not(.active) {
+      color: var(--text-primary);
+    }
+
+    .nav-pill:active {
+      transform: scale(0.98);
+    }
+
+    .nav-pill.active {
+      color: #08090B;
+      font-weight: 600;
+    }
+
+    .nav-pill svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* Header Right Utilities */
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-primary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .workspace-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 12px 4px 5px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-primary);
+      border: 1px solid var(--border-subtle);
+      transition: border-color var(--t-micro) ease, background-color var(--t-micro) ease;
+    }
+
+    .workspace-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-secondary);
+    }
+
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-primary);
+      font-weight: 700;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .workspace-pill-text {
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .workspace-pill-text strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .workspace-pill-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Mobile Floating Frosted Glass Bottom Navigation with Smooth Draggable Slider */
+    .glass-nav-mobile {
+      display: none;
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      padding: 6px;
+      background: rgba(28, 19, 14, 0.64);
+      backdrop-filter: blur(28px) saturate(175%);
+      -webkit-backdrop-filter: blur(28px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-pill);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78), var(--glass-highlight);
+      justify-content: space-between;
+      align-items: center;
+      gap: 2px;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .glass-nav-mobile .nav-slider-thumb {
+      top: 6px;
+      bottom: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 225, 0.14);
+    }
+
+    .mobile-nav-item {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 46px;
+      padding: 6px 4px;
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: 500;
+      transition: color var(--t-nav) var(--ease-out);
+    }
+
+    .mobile-nav-item svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .mobile-nav-item.active {
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT CONTAINER & EDITORIAL HEADER
+       ========================================================================== */
+    .main-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: viewFade var(--t-nav) var(--ease-out);
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Page Header (Unboxed Editorial Typography — Anti-Card Clutter) */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .page-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent-primary);
+      margin-bottom: 6px;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin: 0 0 6px;
+      color: var(--text-primary);
+    }
+
+    .page-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 540px;
+    }
+
+    .page-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       BUTTONS & INTERACTIVE CONTROLS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color var(--t-micro) ease,
+                  border-color var(--t-micro) ease,
+                  transform var(--t-micro) ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #08090B;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      min-height: 36px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      background: rgba(245, 238, 231, 0.05);
+    }
+
+    .btn-danger-soft {
+      background: var(--status-danger-soft);
+      color: var(--status-danger);
+      border: 1px solid rgba(214, 111, 104, 0.25);
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(214, 111, 104, 0.22);
+    }
+
+    /* ==========================================================================
+       STATISTICS ROW (Clean Metric Strip — Real Data Only)
+       ========================================================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color var(--t-micro) ease, background-color var(--t-micro) ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .stat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .stat-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-secondary);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+    }
+
+    .stat-icon.accent {
+      color: var(--accent-primary);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .stat-icon.warning {
+      color: var(--status-warning);
+      background: var(--status-warning-soft);
+      border-color: rgba(217, 166, 91, 0.25);
+    }
+
+    .stat-icon.success {
+      color: var(--status-success);
+      background: var(--status-success-soft);
+      border-color: rgba(114, 184, 138, 0.25);
+    }
+
+    .stat-body {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .stat-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       ASYMMETRIC WORKSPACE GRID (Overview)
+       ========================================================================== */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .surface-panel {
+      background: var(--surface-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .panel-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-secondary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .panel-link {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .panel-link:hover {
+      background: var(--accent-soft);
+    }
+
+    /* ==========================================================================
+       TASK ITEMS & LISTS
+       ========================================================================== */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color var(--t-micro) ease;
+    }
+
+    .task-row:last-child {
+      border-bottom: none;
+    }
+
+    .task-row:hover {
+      background: rgba(36, 24, 15, 0.55);
+    }
+
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-secondary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: transparent;
+      transition: background-color var(--t-micro) ease,
+                  border-color var(--t-micro) ease,
+                  color var(--t-micro) ease;
+    }
+
+    .task-checkbox:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .task-checkbox.checked {
+      background: var(--status-success);
+      border-color: var(--status-success);
+      color: #0E1711;
+    }
+
+    .task-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 5px;
+      word-break: break-word;
+      transition: color var(--t-micro) ease;
+    }
+
+    .task-row.is-done .task-title {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .subject-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .meta-sep {
+      color: var(--text-muted);
+    }
+
+    .due-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+    }
+
+    .due-label.overdue {
+      color: var(--status-danger);
+      font-weight: 500;
+    }
+
+    .task-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-pill.pending {
+      background: var(--status-warning-soft);
+      color: var(--status-warning);
+    }
+
+    .status-pill.done {
+      background: var(--status-success-soft);
+      color: var(--status-success);
+    }
+
+    .status-pill.overdue {
+      background: var(--status-danger-soft);
+      color: var(--status-danger);
+    }
+
+    .icon-action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-pill);
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      transition: background-color var(--t-micro) ease, color var(--t-micro) ease;
+    }
+
+    .icon-action-btn:hover {
+      background: var(--surface-elevated);
+      color: var(--status-danger);
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 44px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-secondary);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .empty-state p {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 320px;
+    }
+
+    /* ==========================================================================
+       CALENDAR COMPONENT (Overview & Schedule)
+       ========================================================================== */
+    .calendar-body {
+      padding: 18px 20px 20px;
+    }
+
+    .calendar-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .calendar-month-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-transform: capitalize;
+    }
+
+    .calendar-nav-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .cal-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-secondary);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      transition: background-color var(--t-micro) ease, color var(--t-micro) ease;
+    }
+
+    .cal-arrow:hover {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 0;
+    }
+
+    .cal-day {
+      position: relative;
+      aspect-ratio: 1;
+      min-height: 36px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: background-color var(--t-micro) ease, color var(--t-micro) ease;
+    }
+
+    .cal-day:not(:disabled):hover {
+      background: var(--surface-secondary);
+      color: var(--text-primary);
+    }
+
+    .cal-day:disabled {
+      cursor: default;
+      opacity: 0.25;
+    }
+
+    .cal-day.is-today {
+      border: 1px solid var(--accent-primary);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .cal-day.is-selected {
+      background: var(--accent-primary);
+      color: #08090B;
+      font-weight: 700;
+    }
+
+    .cal-day.has-task::after {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+    }
+
+    .cal-day.is-selected.has-task::after {
+      background: #08090B;
+    }
+
+    .calendar-footnote {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+    }
+
+    .legend-ring {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      border: 1px solid var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       MY TASKS TOOLBAR & FILTERS
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 340px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 16px 8px 38px;
+      background: var(--surface-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-primary);
+      outline: none;
+    }
+
+    .segmented-tabs {
+      display: inline-flex;
+      background: var(--surface-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      padding: 6px 14px;
+      min-height: 32px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background-color var(--t-micro) ease, color var(--t-micro) ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       SCHEDULE VIEW LAYOUT
+       ========================================================================== */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 380px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* ==========================================================================
+       NOTES VIEW LAYOUT (Real Local Persistence)
+       ========================================================================== */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .note-list-item {
+      width: 100%;
+      text-align: left;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color var(--t-micro) ease;
+    }
+
+    .note-list-item:last-child {
+      border-bottom: none;
+    }
+
+    .note-list-item:hover {
+      background: var(--surface-secondary);
+    }
+
+    .note-list-item.active {
+      background: var(--accent-soft);
+      box-shadow: inset 3px 0 0 var(--accent-primary);
+    }
+
+    .note-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .note-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .note-editor-area {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .note-title-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 4px 0 12px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .note-title-input:focus {
+      outline: none;
+      border-bottom-color: var(--accent-primary);
+    }
+
+    .note-body-textarea {
+      width: 100%;
+      min-height: 280px;
+      resize: vertical;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 16px 18px;
+      color: var(--text-primary);
+      line-height: 1.65;
+    }
+
+    .note-body-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       SETTINGS VIEW (Real Workspace & Data Controls)
+       ========================================================================== */
+    .settings-stack {
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .settings-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .settings-row:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .settings-info strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .settings-info span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       MODAL DIALOG & FORMS
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(8, 5, 3, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      animation: fadeBackdrop var(--t-modal) ease;
+    }
+
+    @keyframes fadeBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 440px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: var(--surface-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      padding: 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 16px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: border-color var(--t-micro) ease;
+    }
+
+    .form-control::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-error {
+      font-size: 12px;
+      color: var(--status-danger);
+      margin-top: 6px;
+      display: none;
+    }
+
+    .form-error.show {
+      display: block;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Toast Feedback */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      z-index: 70;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .workspace-footer {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS (Tablet & Mobile Safe-Area Adaptation)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .overview-grid,
+      .schedule-grid,
+      .notes-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .date-chip {
+        display: none;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .top-header {
+        padding: 12px 16px;
+      }
+
+      /* Switch from desktop capsule to mobile floating bottom liquid glass bar */
+      .glass-nav-desktop {
+        display: none;
+      }
+
+      .glass-nav-mobile {
+        display: flex;
+      }
+
+      .main-container {
+        padding: 12px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+      }
+
+      .page-actions {
+        width: 100%;
+      }
+
+      .page-actions .btn-primary {
+        width: 100%;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 14px 12px;
+        gap: 10px;
+      }
+
+      .stat-value {
+        font-size: 24px;
+      }
+
+      .stat-hint {
+        display: none;
+      }
+
+      .toast {
+        left: 16px;
+        right: 16px;
+        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    @media (max-width: 420px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-card {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .stat-hint {
+        display: block;
+      }
+
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace-pill-text {
+        display: none;
+      }
+
+      .workspace-pill {
+        padding: 4px;
+      }
+    }
+  </style>
+
+  <style id="black-clean-theme">
+    :root {
+      --bg-page: #08090B;
+      --bg-sidebar: #0B0D10;
+      --surface-primary: #111419;
+      --surface-secondary: #171B21;
+      --surface-elevated: #1D222A;
+      --surface-hover: #252B34;
+
+      --glass-surface: rgba(15, 18, 23, 0.78);
+      --glass-border: rgba(235, 240, 248, 0.10);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --glass-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.68);
+
+      --border-subtle: rgba(225, 232, 242, 0.08);
+      --border-strong: rgba(225, 232, 242, 0.14);
+
+      --text-primary: #F4F6F8;
+      --text-secondary: #A3AAB5;
+      --text-muted: #707986;
+
+      --accent-primary: #E8EBF0;
+      --accent-hover: #FFFFFF;
+      --accent-soft: rgba(232, 235, 240, 0.10);
+      --accent-border: rgba(232, 235, 240, 0.24);
+
+      --radius-md: 20px;
+      --radius-lg: 24px;
+    }
+
+    body::before {
+      background: radial-gradient(
+        ellipse at center,
+        rgba(190, 200, 215, 0.045) 0%,
+        rgba(8, 9, 11, 0) 70%
+      );
+    }
+
+    .glass-nav-desktop,
+    .glass-nav-mobile {
+      background: rgba(15, 18, 23, 0.78);
+      border-color: rgba(235, 240, 248, 0.10);
+    }
+
+    .nav-slider-thumb {
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .nav-pill.active,
+    .btn-primary,
+    .cal-day.is-selected {
+      color: #08090B;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline-color: #E8EBF0;
+    }
+
+    ::selection {
+      color: #08090B;
+      background: #E8EBF0;
+    }
+  </style>
+
+
+  <style id="ui-polish">
+    :root{--accent-primary:#6495ED;--accent-hover:#86AEF6;--accent-soft:rgba(100,149,237,.14);--accent-border:rgba(100,149,237,.38);--surface-primary:#0F1318;--radius-md:18px;--radius-lg:22px}
+    body::before{background:radial-gradient(60% 45% at 12% 0%,rgba(100,149,237,.14),transparent 70%),radial-gradient(45% 40% at 100% 8%,rgba(138,112,235,.09),transparent 70%)}
+    .page-title{font-family:var(--font-display);letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#a9b4c6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .page-eyebrow{color:var(--accent-primary);text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;font-weight:600}
+    .page-subtitle{line-height:1.65;max-width:62ch}
+    .surface-panel,.stat-card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--surface-primary);border:1px solid var(--border-subtle);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 40px -26px rgba(0,0,0,.85)}
+    .stat-card{position:relative;overflow:hidden;transition:transform var(--t-nav) var(--ease-out),border-color var(--t-nav)}
+    .stat-card:hover{transform:translateY(-2px);border-color:var(--accent-border)}
+    .stat-card::after{content:"";position:absolute;right:-40px;bottom:-70px;width:150px;height:150px;background:radial-gradient(circle,var(--accent-soft),transparent 70%);pointer-events:none}
+    .stat-value{font-family:var(--font-display);font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+    .stat-icon.accent{color:var(--accent-primary)}.stat-icon.warning{color:var(--status-warning)}.stat-icon.success{color:var(--status-success)}
+    .task-row{transition:background var(--t-micro),transform var(--t-micro)}
+    .task-row:hover{background:var(--surface-hover)}
+    .task-checkbox.checked{background:var(--status-success);border-color:var(--status-success);color:#08090B}
+    .status-pill{font-weight:600}
+    .btn-primary{background:linear-gradient(180deg,var(--accent-hover),var(--accent-primary));box-shadow:0 8px 22px -8px rgba(100,149,237,.7),inset 0 1px 0 rgba(255,255,255,.35)}
+    .btn-primary:hover{transform:translateY(-1px);filter:brightness(1.06)}
+    .panel-link{color:var(--accent-primary)}
+    .cal-day.is-selected{background:var(--accent-primary);box-shadow:0 6px 16px -6px rgba(100,149,237,.8)}
+    .brand-mark,.avatar-circle{background:linear-gradient(135deg,var(--accent-hover),#7A6FE0);color:#08090B}
+    .nav-slider-thumb{background:linear-gradient(180deg,var(--accent-hover),var(--accent-primary))}
+    ::selection{background:var(--accent-primary);color:#08090B}
+
+    /* Supabase account access - keeps the existing workspace styling */
+    .auth-gate{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,6,8,.82);backdrop-filter:blur(14px)}
+    .auth-gate.show{display:flex}
+    .auth-card{width:min(100%,420px);padding:26px;border:1px solid var(--border-strong);border-radius:24px;background:var(--surface-primary);box-shadow:0 24px 80px rgba(0,0,0,.45)}
+    .auth-card h2{margin:0 0 6px;font-size:22px}.auth-card p{margin:0 0 20px;color:var(--text-secondary)}
+    .auth-card .form-group{margin-bottom:14px}.auth-card .form-control{width:100%}
+    .auth-actions{display:flex;gap:10px;margin-top:18px}.auth-actions button{flex:1}
+    .auth-message{min-height:20px;margin-top:12px;color:var(--status-warning);font-size:12px}
+    .auth-account{position:fixed;right:14px;bottom:86px;z-index:100;display:none;padding:9px 13px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface-elevated);color:var(--text-primary);font-size:12px;box-shadow:var(--glass-shadow)}
+    .auth-account.show{display:block}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =====================================================================
+         TOP HEADER WITH LIQUID GLASS NAVIGATION CAPSULE (DESKTOP)
+         ===================================================================== -->
+    <header class="top-header">
+      <a href="#overview" class="brand" data-nav="overview" aria-label="Studyspace Ringkasan">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">studyspace</span>
+          <span class="brand-tag">Perencana Akademik</span>
+        </div>
+      </a>
+      <!-- Frosted Glass Capsule Navigation with Draggable Slider -->
+      <nav class="glass-nav-desktop" id="desktopNavCapsule" aria-label="Navigasi Utama">
+        <div class="nav-slider-thumb" id="desktopNavThumb" aria-hidden="true"></div>
+        <button type="button" class="nav-pill active" data-nav="overview" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+          </svg>
+          <span>Ringkasan</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="tasks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Tugasku</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="schedule">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>Jadwal</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span>Catatan</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <div class="header-meta">
+        <div class="date-chip" aria-label="Tanggal hari ini">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span id="headerDateText"></span>
+        </div>
+        <button type="button" class="workspace-pill" data-nav="settings" aria-label="Pengaturan workspace">
+          <div class="avatar-circle" id="headerAvatar">A</div>
+          <div class="workspace-pill-text">
+            <strong id="headerWorkspaceName">Ruang kerjaku</strong>
+            <span>Akun pribadi</span>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN WORKSPACE VIEWS
+         ===================================================================== -->
+    <main class="main-container">
+      <!-- 1. OVERVIEW VIEW -->
+      <section id="view-overview" class="view-section active" aria-labelledby="overviewHeading">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+              <span>Ruang Belajar Pribadi</span>
+            </div>
+            <h1 class="page-title" id="overviewHeading">Selamat datang kembali.</h1>
+            <p class="page-subtitle">Kemajuan kecil setiap hari akan terasa hasilnya. Kelola prioritas tugas dan tenggat belajar Anda dalam satu ruang yang terfokus.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-primary" data-open-task-modal>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Tambah tugas baru</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Real-Time Task Statistics -->
+        <div class="stats-grid" aria-label="Ringkasan statistik tugas">
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Total tugas</span>
+              <span class="stat-icon accent" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6"/>
+                  <line x1="8" y1="12" x2="21" y2="12"/>
+                  <line x1="8" y1="18" x2="21" y2="18"/>
+                  <line x1="3" y1="6" x2="3.01" y2="6"/>
+                  <line x1="3" y1="12" x2="3.01" y2="12"/>
+                  <line x1="3" y1="18" x2="3.01" y2="18"/>
+                </svg>
+              </span>
+            </div>
+            <div class="stat-body">
+              <span class="stat-value" id="statTotal">0</span>
+              <span class="stat-hint">Semua tercatat</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Dikerjakan</span>
+              <span class="stat-icon warning" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </span>
+            </div>
+            <div class="stat-body">
+              <span class="stat-value" id="statPending">0</span>
+              <span class="stat-hint">Tugas aktif</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Selesai</span>
+              <span class="stat-icon success" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </span>
+            </div>
+            <div class="stat-body">
+              <span class="stat-value" id="statCompleted">0</span>
+              <span class="stat-hint">Sudah tuntas</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Asymmetric Two-Column Workspace -->
+        <div class="overview-grid">
+          <!-- Primary Focus: Recent Tasks -->
+          <div class="surface-panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2 class="panel-title">Tugas terbaru</h2>
+                <span class="panel-badge" id="overviewTaskBadge">0 tugas</span>
+              </div>
+              <button type="button" class="panel-link" data-nav="tasks">
+                <span>Lihat semua</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </button>
+            </div>
+            <div class="task-list" id="overviewTaskList"></div>
+          </div>
+
+          <!-- Secondary Companion: Compact Calendar -->
+          <div class="surface-panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2 class="panel-title">Kalender</h2>
+              </div>
+              <button type="button" class="panel-link" id="overviewTodayBtn">Hari ini</button>
+            </div>
+            <div class="calendar-body">
+              <div class="calendar-nav">
+                <strong class="calendar-month-label" id="overviewMonthLabel"></strong>
+                <div class="calendar-nav-btns">
+                  <button type="button" class="cal-arrow" id="overviewPrevMonth" aria-label="Bulan sebelumnya">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="cal-arrow" id="overviewNextMonth" aria-label="Bulan berikutnya">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="calendar-grid" id="overviewCalendarGrid"></div>
+              <div class="calendar-footnote">
+                <div class="legend-group">
+                  <span class="legend-item"><span class="legend-ring" aria-hidden="true"></span> Hari ini</span>
+                  <span class="legend-item"><span class="legend-dot" aria-hidden="true"></span> Tenggat tugas</span>
+                </div>
+                <button type="button" class="panel-link" data-nav="schedule">Jadwal</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MY TASKS VIEW -->
+      <section id="view-tasks" class="view-section" aria-labelledby="tasksHeading">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11l3 3L22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+              <span>Manajemen Tugas</span>
+            </div>
+            <h1 class="page-title" id="tasksHeading">Tugasku</h1>
+            <p class="page-subtitle">Pantau seluruh tugas mata pelajaran, tandai penyelesaian, dan filter berdasarkan status pengerjaan.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-primary" data-open-task-modal>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Tambah tugas baru</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="taskSearchInput" class="search-input" placeholder="Cari judul tugas atau mata pelajaran..." aria-label="Cari tugas">
+          </div>
+          <div class="segmented-tabs" role="tablist" aria-label="Filter status tugas">
+            <button type="button" class="seg-btn active" data-filter="all" role="tab" aria-selected="true">Semua</button>
+            <button type="button" class="seg-btn" data-filter="pending" role="tab" aria-selected="false">Dikerjakan</button>
+            <button type="button" class="seg-btn" data-filter="done" role="tab" aria-selected="false">Selesai</button>
+          </div>
+        </div>
+
+        <div class="surface-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">Semua tugas</h2>
+              <span class="panel-badge" id="allTasksBadge">0 tugas</span>
+            </div>
+          </div>
+          <div class="task-list" id="fullTaskList"></div>
+        </div>
+      </section>
+
+      <!-- 3. SCHEDULE VIEW -->
+      <section id="view-schedule" class="view-section" aria-labelledby="scheduleHeading">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              <span>Lini Masa Akademik</span>
+            </div>
+            <h1 class="page-title" id="scheduleHeading">Jadwal</h1>
+            <p class="page-subtitle">Pilih tanggal pada kalender untuk melihat tugas yang jatuh tempo pada hari tersebut.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-primary" data-open-task-modal>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Tambah tugas di tanggal ini</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="schedule-grid">
+          <div class="surface-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Tampilan bulanan</h2>
+              <button type="button" class="panel-link" id="scheduleTodayBtn">Ke hari ini</button>
+            </div>
+            <div class="calendar-body">
+              <div class="calendar-nav">
+                <strong class="calendar-month-label" id="scheduleMonthLabel"></strong>
+                <div class="calendar-nav-btns">
+                  <button type="button" class="cal-arrow" id="schedulePrevMonth" aria-label="Bulan sebelumnya">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="cal-arrow" id="scheduleNextMonth" aria-label="Bulan berikutnya">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="calendar-grid" id="scheduleCalendarGrid"></div>
+            </div>
+          </div>
+
+          <div class="surface-panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2 class="panel-title" id="selectedDateHeading">Agenda</h2>
+                <span class="panel-badge" id="selectedDateCount">0 tugas</span>
+              </div>
+            </div>
+            <div class="task-list" id="scheduleAgendaList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. NOTES VIEW (Functional Local Study Notes) -->
+      <section id="view-notes" class="view-section" aria-labelledby="notesHeading">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+              <span>Buku Coret Belajar</span>
+            </div>
+            <h1 class="page-title" id="notesHeading">Catatan</h1>
+            <p class="page-subtitle">Ringkasan materi kuliah, poin penting, dan catatan belajar tersimpan otomatis di browser Anda.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-primary" id="createNoteBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Catatan baru</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="notes-grid">
+          <div class="surface-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Catatan tersimpan</h2>
+              <span class="panel-badge" id="notesCountBadge">0</span>
+            </div>
+            <div id="notesListContainer"></div>
+          </div>
+
+          <div class="surface-panel" id="noteEditorPanel">
+            <div class="panel-header">
+              <span class="panel-title" id="noteEditorStatus">Editor</span>
+              <button type="button" class="btn btn-ghost" id="deleteNoteBtn" aria-label="Hapus catatan ini">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+                <span>Hapus</span>
+              </button>
+            </div>
+            <div class="note-editor-area" id="noteEditorForm">
+              <label for="noteTitleInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Judul catatan</label>
+              <input type="text" id="noteTitleInput" class="note-title-input" placeholder="Judul catatan belajar...">
+              <label for="noteBodyInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Isi catatan</label>
+              <textarea id="noteBodyInput" class="note-body-textarea" placeholder="Tulis ringkasan materi, rumus, atau poin belajar di sini..."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SETTINGS VIEW -->
+      <section id="view-settings" class="view-section" aria-labelledby="settingsHeading">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+              <span>Preferensi</span>
+            </div>
+            <h1 class="page-title" id="settingsHeading">Pengaturan</h1>
+            <p class="page-subtitle">Sesuaikan identitas workspace dan kelola data lokal Anda.</p>
+          </div>
+        </div>
+
+        <div class="settings-stack">
+          <div class="surface-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Identitas ruang kerja</h2>
+            </div>
+            <form class="settings-body" id="profileSettingsForm">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="workspaceNameInput">Nama tampilan ruang kerja</label>
+                <input type="text" id="workspaceNameInput" class="form-control" maxlength="32" placeholder="Ruang kerjaku" required>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary">Simpan nama</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="surface-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Pengelolaan penyimpanan lokal</h2>
+            </div>
+            <div class="settings-body">
+              <div class="settings-row">
+                <div class="settings-info">
+                  <strong>Hapus tugas selesai</strong>
+                  <span>Hapus seluruh tugas yang sudah ditandai selesai dari penyimpanan lokal.</span>
+                </div>
+                <button type="button" class="btn btn-secondary" id="clearCompletedBtn">Hapus yang selesai</button>
+              </div>
+              <div class="settings-row">
+                <div class="settings-info">
+                  <strong>Kunci penyimpanan data</strong>
+                  <span>Data tugas tersimpan secara lokal pada kunci <code>studyspace_tasks</code> di perangkat ini.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="workspace-footer">
+        <span>STUDYSPACE · RUANG BELAJAR PELAJAR</span>
+        <span>Semua perubahan tersimpan di perangkat</span>
+      </footer>
+    </main>
+
+    <!-- =====================================================================
+         MOBILE FLOATING FROSTED GLASS NAVIGATION BAR
+         ===================================================================== -->
+    <nav class="glass-nav-mobile" id="mobileNavCapsule" aria-label="Navigasi Mobile">
+      <div class="nav-slider-thumb" id="mobileNavThumb" aria-hidden="true"></div>
+      <button type="button" class="mobile-nav-item active" data-nav="overview" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+          <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+          <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+        </svg>
+        <span>Ringkasan</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-nav="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>Tugas</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-nav="schedule">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Jadwal</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-nav="notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        <span>Catatan</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-nav="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Pengaturan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =======================================================================
+       CREATE TASK MODAL
+       ======================================================================= -->
+  <div class="modal-backdrop" id="taskModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="taskModalTitle">Buat tugas baru</h2>
+        <button type="button" class="icon-action-btn" id="closeTaskModalBtn" aria-label="Tutup modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="createTaskForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="inputTaskTitle">Judul tugas</label>
+          <input type="text" id="inputTaskTitle" class="form-control" placeholder="mis. Selesaikan latihan soal kalkulus" required>
+          <div class="form-error" id="titleFieldError">Judul tugas wajib diisi.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="inputTaskSubject">Mata pelajaran</label>
+          <input type="text" id="inputTaskSubject" class="form-control" placeholder="mis. Matematika">
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="inputTaskDue">Tenggat</label>
+            <input type="date" id="inputTaskDue" class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputTaskStatus">Status</label>
+            <select id="inputTaskStatus" class="form-control">
+              <option value="pending">Dikerjakan</option>
+              <option value="done">Selesai</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelTaskModalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary">Buat tugas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Login Supabase -->
+  <div class="auth-gate" id="supabaseAuthGate">
+    <form class="auth-card" id="supabaseAuthForm">
+      <h2 id="authHeading">Masuk ke STUDYSPACE</h2>
+      <p id="authDescription">Masuk untuk menyimpan tugas dan catatan secara online.</p>
+      <div class="form-group">
+        <label class="form-label" for="authEmail">Email</label>
+        <input class="form-control" id="authEmail" type="email" autocomplete="email" required placeholder="email@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="authPassword">Kata sandi</label>
+        <input class="form-control" id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Minimal 6 karakter">
+      </div>
+      <div class="auth-actions">
+        <button class="btn btn-primary" id="authSubmitBtn" type="submit">Masuk</button>
+        <button class="btn btn-secondary" id="authModeBtn" type="button">Daftar</button>
+      </div>
+      <div class="auth-message" id="authMessage" role="status"></div>
+    </form>
+  </div>
+  <button type="button" class="auth-account" id="authAccountBtn">Akun · Keluar</button>
+
+  <!-- Non-intrusive Toast Notification -->
+  <div class="toast" id="toastNotice" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    /* ========================================================================
+       STUDYSPACE APPLICATION LOGIC
+       Preserves localStorage key 'studyspace_tasks' and all existing behavior
+       ======================================================================== */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        TASKS: 'studyspace_tasks',
+        NOTES: 'studyspace_notes',
+        PROFILE: 'studyspace_profile'
+      };
+
+      // Isi PUBLISHABLE_KEY dengan key sb_publishable_ dari Supabase.
+      // Jangan pernah memakai secret/service_role key di browser.
+      const SUPABASE_URL = 'https://uoegtmdlvylvexbrbwob.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_7d877PhcRf8aPAtZDtRXLQ_9WI3POgp';
+      const supabaseReady = window.supabase && SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_');
+      const supabaseClient = supabaseReady
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+        : null;
+      let currentUser = null;
+      let notesSaveTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      // Safe HTML escaping for all user-provided strings
+      function escapeHTML(str) {
+        return String(str).replace(/[&<>"']/g, (char) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[char]));
+      }
+
+      // Format YYYY-MM-DD in local timezone without UTC drift
+      function toLocalISODate(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatDisplayDate(isoStr) {
+        if (!isoStr) return 'Tanpa tenggat';
+        const parts = isoStr.split('-');
+        if (parts.length !== 3) return isoStr;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (Number.isNaN(d.getTime())) return isoStr;
+        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      // Load existing state safely
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      const today = new Date();
+      const todayISO = toLocalISODate(today);
+
+      let tasks = loadJSON(STORAGE_KEYS.TASKS, []);
+      if (!Array.isArray(tasks)) tasks = [];
+
+      let notes = loadJSON(STORAGE_KEYS.NOTES, []);
+      if (!Array.isArray(notes)) notes = [];
+
+      let profile = loadJSON(STORAGE_KEYS.PROFILE, { name: 'Ruang kerjaku' });
+      if (!profile || typeof profile.name !== 'string') profile = { name: 'Ruang kerjaku' };
+
+      // UI State
+      let currentView = 'overview';
+      let calendarMonthDate = new Date(today.getFullYear(), today.getMonth(), 1);
+      let selectedDateISO = todayISO;
+      let taskFilter = 'all';
+      let taskSearchQuery = '';
+      let activeNoteId = notes.length ? notes[0].id : null;
+      let toastTimer = null;
+
+      function showToast(message) {
+        const toast = $('toastNotice');
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+
+      async function saveTasks() {
+        localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks));
+        renderAll();
+        if (!currentUser || !supabaseClient) return;
+        const rows = tasks.map((task) => ({
+          user_id: currentUser.id,
+          title: task.title,
+          subject: task.subject || '',
+          due_date: task.due || null,
+          is_done: !!task.done
+        }));
+        const removed = await supabaseClient.from('studyspace_tasks').delete().eq('user_id', currentUser.id);
+        if (removed.error) { showToast('Gagal menyimpan tugas online: ' + removed.error.message); return; }
+        if (rows.length) {
+          const saved = await supabaseClient.from('studyspace_tasks').insert(rows);
+          if (saved.error) showToast('Gagal menyimpan tugas online: ' + saved.error.message);
+        }
+      }
+
+      async function saveNotes() {
+        localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+        if (!currentUser || !supabaseClient) return;
+        clearTimeout(notesSaveTimer);
+        notesSaveTimer = setTimeout(async () => {
+          const activeIndex = Math.max(0, notes.findIndex((n) => n.id === activeNoteId));
+          const rows = notes.map((note) => ({
+            user_id: currentUser.id,
+            title: note.title || 'Catatan tanpa judul',
+            content: note.body || ''
+          }));
+          const removed = await supabaseClient.from('studyspace_notes').delete().eq('user_id', currentUser.id);
+          if (removed.error) { showToast('Gagal menyimpan catatan online: ' + removed.error.message); return; }
+          if (rows.length) {
+            const saved = await supabaseClient.from('studyspace_notes').insert(rows).select();
+            if (saved.error) { showToast('Gagal menyimpan catatan online: ' + saved.error.message); return; }
+            notes = saved.data.map((row) => ({
+              id: String(row.id), title: row.title, body: row.content || '',
+              updatedAt: new Date(row.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+            }));
+            activeNoteId = notes[Math.min(activeIndex, notes.length - 1)]?.id ?? null;
+            renderNotes();
+          } else {
+            notes = [];
+            activeNoteId = null;
+            renderNotes();
+          }
+        }, 650);
+      }
+
+      function saveProfile() {
+        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+        renderProfile();
+      }
+
+      // Check whether a pending task is overdue based on real local date
+      function isTaskOverdue(task) {
+        if (task.done || !task.due) return false;
+        return task.due < todayISO;
+      }
+
+      /* ----------------------------------------------------------------------
+         NAVIGATION (Frosted Glass Smooth Draggable Slider + Click Sync)
+         ---------------------------------------------------------------------- */
+      function positionNavSlider(containerId, thumbId, viewName, instant = false) {
+        const container = $(containerId);
+        const thumb = $(thumbId);
+        if (!container || !thumb) return;
+        const activeBtn = container.querySelector(`[data-nav="${viewName}"]`);
+        if (!activeBtn) return;
+
+        if (instant) container.classList.add('is-dragging');
+        thumb.style.width = `${activeBtn.offsetWidth}px`;
+        thumb.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+        if (instant) {
+          void thumb.offsetWidth;
+          container.classList.remove('is-dragging');
+        }
+      }
+
+      function syncAllNavSliders(viewName, instant = false) {
+        positionNavSlider('desktopNavCapsule', 'desktopNavThumb', viewName, instant);
+        positionNavSlider('mobileNavCapsule', 'mobileNavThumb', viewName, instant);
+      }
+
+      function initDraggableNavSlider(containerId, thumbId) {
+        const container = $(containerId);
+        const thumb = $(thumbId);
+        if (!container || !thumb) return;
+
+        let isPointerDown = false;
+        let hasDragged = false;
+        let startX = 0;
+        let startLeft = 0;
+        let currentLeft = 0;
+        let activePointerId = null;
+
+        function getItems() {
+          return Array.from(container.querySelectorAll('[data-nav]'));
+        }
+
+        function updateActivePreviewByCenter(centerX) {
+          const items = getItems();
+          let closest = items[0];
+          let minDistance = Infinity;
+          items.forEach((btn) => {
+            const btnCenter = btn.offsetLeft + btn.offsetWidth / 2;
+            const dist = Math.abs(centerX - btnCenter);
+            if (dist < minDistance) {
+              minDistance = dist;
+              closest = btn;
+            }
+          });
+          if (closest) {
+            items.forEach((btn) => btn.classList.toggle('active', btn === closest));
+            thumb.style.width = `${closest.offsetWidth}px`;
+          }
+          return closest;
+        }
+
+        container.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          const activeBtn = container.querySelector('.active[data-nav]') || getItems()[0];
+          if (!activeBtn) return;
+
+          isPointerDown = true;
+          hasDragged = false;
+          activePointerId = e.pointerId;
+          startX = e.clientX;
+          startLeft = activeBtn.offsetLeft;
+          currentLeft = startLeft;
+        });
+
+        container.addEventListener('pointermove', (e) => {
+          if (!isPointerDown || e.pointerId !== activePointerId) return;
+          const deltaX = e.clientX - startX;
+
+          if (!hasDragged && Math.abs(deltaX) > 6) {
+            hasDragged = true;
+            container.classList.add('is-dragging');
+            container.setPointerCapture(e.pointerId);
+          }
+
+          if (!hasDragged) return;
+
+          const items = getItems();
+          const first = items[0];
+          const last = items[items.length - 1];
+          const minLeft = first ? first.offsetLeft : 5;
+          const maxLeft = last ? last.offsetLeft : container.clientWidth - thumb.offsetWidth - 5;
+
+          currentLeft = Math.max(minLeft, Math.min(maxLeft, startLeft + deltaX));
+          thumb.style.transform = `translateX(${currentLeft}px)`;
+
+          const thumbCenter = currentLeft + thumb.offsetWidth / 2;
+          updateActivePreviewByCenter(thumbCenter);
+        });
+
+        function finishDrag(e) {
+          if (!isPointerDown || e.pointerId !== activePointerId) return;
+          isPointerDown = false;
+          container.classList.remove('is-dragging');
+          if (container.hasPointerCapture(e.pointerId)) {
+            container.releasePointerCapture(e.pointerId);
+          }
+
+          if (hasDragged) {
+            const thumbCenter = currentLeft + thumb.offsetWidth / 2;
+            const targetBtn = updateActivePreviewByCenter(thumbCenter);
+            if (targetBtn && targetBtn.dataset.nav) {
+              switchView(targetBtn.dataset.nav);
+            } else {
+              syncAllNavSliders(currentView);
+            }
+            // Prevent trailing click event from firing after drag release
+            const suppressClick = (clickEvt) => {
+              clickEvt.stopPropagation();
+              clickEvt.preventDefault();
+            };
+            container.addEventListener('click', suppressClick, { capture: true, once: true });
+          }
+        }
+
+        container.addEventListener('pointerup', finishDrag);
+        container.addEventListener('pointercancel', finishDrag);
+      }
+
+      function switchView(viewName) {
+        currentView = viewName;
+        document.querySelectorAll('.view-section').forEach((sec) => {
+          sec.classList.toggle('active', sec.id === `view-${viewName}`);
+        });
+
+        document.querySelectorAll('[data-nav]').forEach((btn) => {
+          const isMatch = btn.dataset.nav === viewName;
+          btn.classList.toggle('active', isMatch);
+          if (btn.tagName === 'BUTTON') {
+            if (isMatch) btn.setAttribute('aria-current', 'page');
+            else btn.removeAttribute('aria-current');
+          }
+        });
+
+        syncAllNavSliders(viewName, false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.addEventListener('click', (e) => {
+        const navTrigger = e.target.closest('[data-nav]');
+        if (navTrigger) {
+          e.preventDefault();
+          switchView(navTrigger.dataset.nav);
+        }
+      });
+
+      initDraggableNavSlider('desktopNavCapsule', 'desktopNavThumb');
+      initDraggableNavSlider('mobileNavCapsule', 'mobileNavThumb');
+      window.addEventListener('resize', () => syncAllNavSliders(currentView, true));
+
+      /* ----------------------------------------------------------------------
+         RENDERING: PROFILE & HEADER
+         ---------------------------------------------------------------------- */
+      function renderProfile() {
+        const displayName = (profile.name.trim() === 'My workspace' ? '' : profile.name.trim()) || 'Ruang kerjaku';
+        $('headerWorkspaceName').textContent = displayName;
+        $('headerAvatar').textContent = displayName.charAt(0).toUpperCase();
+        $('workspaceNameInput').value = displayName;
+      }
+
+      /* ----------------------------------------------------------------------
+         RENDERING: TASK LISTS & STATS
+         ---------------------------------------------------------------------- */
+      function buildTaskRowHTML(task, index) {
+        const overdue = isTaskOverdue(task);
+        const statusClass = task.done ? 'done' : (overdue ? 'overdue' : 'pending');
+        const statusText = task.done ? 'Selesai' : (overdue ? 'Terlambat' : 'Dikerjakan');
+        const subjectText = task.subject && task.subject.trim() ? task.subject.trim() : 'Umum';
+
+        return `
+          <div class="task-row ${task.done ? 'is-done' : ''}">
+            <button
+              type="button"
+              class="task-checkbox ${task.done ? 'checked' : ''}"
+              data-toggle-task="${index}"
+              aria-label="${task.done ? 'Tandai belum selesai' : 'Tandai selesai'}: ${escapeHTML(task.title)}"
+              aria-pressed="${task.done ? 'true' : 'false'}"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </button>
+
+            <div class="task-main">
+              <div class="task-title">${escapeHTML(task.title)}</div>
+              <div class="task-meta">
+                <span class="subject-tag">${escapeHTML(subjectText)}</span>
+                <span class="meta-sep" aria-hidden="true">•</span>
+                <span class="due-label ${overdue ? 'overdue' : ''}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                  <span>${escapeHTML(formatDisplayDate(task.due))}</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="task-right">
+              <span class="status-pill ${statusClass}">${statusText}</span>
+              <button
+                type="button"
+                class="icon-action-btn"
+                data-delete-task="${index}"
+                aria-label="Hapus tugas: ${escapeHTML(task.title)}"
+                title="Hapus tugas"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderEmptyState(title, description, showAddButton = true) {
+        return `
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <line x1="9" y1="15" x2="15" y2="15"/>
+              </svg>
+            </div>
+            <h3>${escapeHTML(title)}</h3>
+            <p>${escapeHTML(description)}</p>
+            ${showAddButton ? `
+              <button type="button" class="btn btn-secondary" data-open-task-modal>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>Buat tugas pertama</span>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderStatsAndTasks() {
+        const total = tasks.length;
+        const completed = tasks.filter((t) => t.done).length;
+        const pending = total - completed;
+
+        $('statTotal').textContent = total;
+        $('statPending').textContent = pending;
+        $('statCompleted').textContent = completed;
+        $('overviewTaskBadge').textContent = `${total} tugas`;
+
+        // Overview recent tasks (up to 6 most recent)
+        const overviewList = $('overviewTaskList');
+        if (!tasks.length) {
+          overviewList.innerHTML = renderEmptyState(
+            'Belum ada tugas',
+            'Ruang kerja Anda sudah siap. Tambahkan tugas belajar pertama Anda untuk mulai melacak progres.'
+          );
+        } else {
+          overviewList.innerHTML = tasks
+            .slice(0, 6)
+            .map((t, idx) => buildTaskRowHTML(t, idx))
+            .join('');
+        }
+
+        // Full My Tasks view with search & status filter
+        const indexedTasks = tasks.map((task, originalIndex) => ({ task, originalIndex }));
+        const filtered = indexedTasks.filter(({ task }) => {
+          if (taskFilter === 'pending' && task.done) return false;
+          if (taskFilter === 'done' && !task.done) return false;
+          if (taskSearchQuery) {
+            const q = taskSearchQuery.toLowerCase();
+            const matchTitle = (task.title || '').toLowerCase().includes(q);
+            const matchSubj = (task.subject || '').toLowerCase().includes(q);
+            return matchTitle || matchSubj;
+          }
+          return true;
+        });
+
+        $('allTasksBadge').textContent = `${filtered.length} tugas`;
+        const fullList = $('fullTaskList');
+        if (!tasks.length) {
+          fullList.innerHTML = renderEmptyState(
+            'Belum ada tugas tercatat',
+            'Mulai dengan membuat daftar tugas kuliah atau jadwal belajar Anda.'
+          );
+        } else if (!filtered.length) {
+          fullList.innerHTML = renderEmptyState(
+            'Tidak ada tugas yang cocok',
+            'Tidak ada tugas yang sesuai dengan filter atau kata kunci pencarian saat ini.',
+            false
+          );
+        } else {
+          fullList.innerHTML = filtered
+            .map(({ task, originalIndex }) => buildTaskRowHTML(task, originalIndex))
+            .join('');
+        }
+      }
+
+      // Event delegation for task completion toggle & delete
+      document.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-task]');
+        if (toggleBtn) {
+          const idx = Number(toggleBtn.dataset.toggleTask);
+          if (tasks[idx]) {
+            tasks[idx].done = !tasks[idx].done;
+            saveTasks();
+            showToast(tasks[idx].done ? 'Tugas ditandai selesai.' : 'Tugas dikembalikan ke status dikerjakan.');
+          }
+          return;
+        }
+
+        const deleteBtn = e.target.closest('[data-delete-task]');
+        if (deleteBtn) {
+          const idx = Number(deleteBtn.dataset.deleteTask);
+          if (tasks[idx]) {
+            tasks.splice(idx, 1);
+            saveTasks();
+            showToast('Tugas dihapus.');
+          }
+        }
+      });
+
+      // Search & Filter Controls
+      $('taskSearchInput').addEventListener('input', (e) => {
+        taskSearchQuery = e.target.value.trim();
+        renderStatsAndTasks();
+      });
+
+      document.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          taskFilter = btn.dataset.filter;
+          document.querySelectorAll('[data-filter]').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          renderStatsAndTasks();
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         RENDERING: CALENDARS & SCHEDULE AGENDA
+         ---------------------------------------------------------------------- */
+      function getDatesWithTasksSet() {
+        const set = new Set();
+        tasks.forEach((t) => {
+          if (t.due) set.add(t.due);
+        });
+        return set;
+      }
+
+      function renderCalendarGrid(gridEl, labelEl, interactiveSelection) {
+        const year = calendarMonthDate.getFullYear();
+        const month = calendarMonthDate.getMonth();
+
+        labelEl.textContent = calendarMonthDate.toLocaleDateString('id-ID', {
+          month: 'long',
+          year: 'numeric'
+        });
+
+        const firstWeekday = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const taskDates = getDatesWithTasksSet();
+
+        const weekdays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        let html = weekdays.map((w) => `<span class="cal-weekday">${w}</span>`).join('');
+
+        for (let i = 0; i < firstWeekday; i++) {
+          html += `<button type="button" class="cal-day" disabled tabindex="-1" aria-hidden="true"></button>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateISO = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const isToday = dateISO === todayISO;
+          const isSelected = interactiveSelection && dateISO === selectedDateISO;
+          const hasTask = taskDates.has(dateISO);
+
+          const classes = ['cal-day'];
+          if (isToday) classes.push('is-today');
+          if (isSelected) classes.push('is-selected');
+          if (hasTask) classes.push('has-task');
+
+          html += `
+            <button
+              type="button"
+              class="${classes.join(' ')}"
+              data-cal-date="${dateISO}"
+              aria-label="${formatDisplayDate(dateISO)}${hasTask ? ', memiliki tugas' : ''}"
+              ${isSelected ? 'aria-pressed="true"' : ''}
+            >${day}</button>
+          `;
+        }
+
+        gridEl.innerHTML = html;
+      }
+
+      function renderScheduleAgenda() {
+        $('selectedDateHeading').textContent = `Agenda · ${formatDisplayDate(selectedDateISO)}`;
+        const matching = tasks
+          .map((task, originalIndex) => ({ task, originalIndex }))
+          .filter(({ task }) => task.due === selectedDateISO);
+
+        $('selectedDateCount').textContent = `${matching.length} tugas`;
+
+        const agendaEl = $('scheduleAgendaList');
+        if (!matching.length) {
+          agendaEl.innerHTML = renderEmptyState(
+            'Tidak ada tenggat di tanggal ini',
+            `Tidak ada tenggat tugas pada ${formatDisplayDate(selectedDateISO)}.`
+          );
+        } else {
+          agendaEl.innerHTML = matching
+            .map(({ task, originalIndex }) => buildTaskRowHTML(task, originalIndex))
+            .join('');
+        }
+      }
+
+      function renderCalendars() {
+        renderCalendarGrid($('overviewCalendarGrid'), $('overviewMonthLabel'), false);
+        renderCalendarGrid($('scheduleCalendarGrid'), $('scheduleMonthLabel'), true);
+        renderScheduleAgenda();
+      }
+
+      function shiftMonth(delta) {
+        calendarMonthDate = new Date(
+          calendarMonthDate.getFullYear(),
+          calendarMonthDate.getMonth() + delta,
+          1
+        );
+        renderCalendars();
+      }
+
+      function resetToToday() {
+        calendarMonthDate = new Date(today.getFullYear(), today.getMonth(), 1);
+        selectedDateISO = todayISO;
+        renderCalendars();
+      }
+
+      $('overviewPrevMonth').addEventListener('click', () => shiftMonth(-1));
+      $('overviewNextMonth').addEventListener('click', () => shiftMonth(1));
+      $('overviewTodayBtn').addEventListener('click', resetToToday);
+
+      $('schedulePrevMonth').addEventListener('click', () => shiftMonth(-1));
+      $('scheduleNextMonth').addEventListener('click', () => shiftMonth(1));
+      $('scheduleTodayBtn').addEventListener('click', resetToToday);
+
+      document.addEventListener('click', (e) => {
+        const dayBtn = e.target.closest('[data-cal-date]');
+        if (!dayBtn) return;
+        selectedDateISO = dayBtn.dataset.calDate;
+        renderCalendars();
+        if (currentView === 'overview') {
+          switchView('schedule');
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         RENDERING: STUDY NOTES (Functional Local Storage)
+         ---------------------------------------------------------------------- */
+      function renderNotes() {
+        $('notesCountBadge').textContent = notes.length;
+        const listContainer = $('notesListContainer');
+
+        if (!notes.length) {
+          listContainer.innerHTML = `
+            <div class="empty-state" style="padding:28px 16px;">
+              <p style="margin:0;">Belum ada catatan. Klik <strong>Catatan baru</strong> untuk mulai menulis.</p>
+            </div>
+          `;
+          $('noteTitleInput').value = '';
+          $('noteBodyInput').value = '';
+          $('noteTitleInput').disabled = true;
+          $('noteBodyInput').disabled = true;
+          $('deleteNoteBtn').disabled = true;
+          $('noteEditorStatus').textContent = 'Belum ada catatan dipilih';
+          return;
+        }
+
+        if (!notes.some((n) => n.id === activeNoteId)) {
+          activeNoteId = notes[0].id;
+        }
+
+        listContainer.innerHTML = notes.map((note) => `
+          <button
+            type="button"
+            class="note-list-item ${note.id === activeNoteId ? 'active' : ''}"
+            data-select-note="${escapeHTML(note.id)}"
+          >
+            <span class="note-item-title">${escapeHTML(note.title || 'Catatan tanpa judul')}</span>
+            <span class="note-item-meta">${escapeHTML(note.updatedAt || '')}</span>
+          </button>
+        `).join('');
+
+        const activeNote = notes.find((n) => n.id === activeNoteId);
+        $('noteTitleInput').disabled = false;
+        $('noteBodyInput').disabled = false;
+        $('deleteNoteBtn').disabled = false;
+        $('noteTitleInput').value = activeNote.title;
+        $('noteBodyInput').value = activeNote.body;
+        $('noteEditorStatus').textContent = `Terakhir diubah · ${activeNote.updatedAt}`;
+      }
+
+      $('createNoteBtn').addEventListener('click', () => {
+        const newNote = {
+          id: `note_${Date.now()}`,
+          title: 'Catatan tanpa judul',
+          body: '',
+          updatedAt: today.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+        };
+        notes.unshift(newNote);
+        activeNoteId = newNote.id;
+        saveNotes();
+        renderNotes();
+        $('noteTitleInput').focus();
+        $('noteTitleInput').select();
+      });
+
+      document.addEventListener('click', (e) => {
+        const noteBtn = e.target.closest('[data-select-note]');
+        if (!noteBtn) return;
+        activeNoteId = noteBtn.dataset.selectNote;
+        renderNotes();
+      });
+
+      function handleNoteEdit() {
+        const activeNote = notes.find((n) => n.id === activeNoteId);
+        if (!activeNote) return;
+        activeNote.title = $('noteTitleInput').value;
+        activeNote.body = $('noteBodyInput').value;
+        activeNote.updatedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        saveNotes();
+
+        const activeItemEl = document.querySelector(`[data-select-note="${activeNote.id}"] .note-item-title`);
+        if (activeItemEl) {
+          activeItemEl.textContent = activeNote.title.trim() || 'Catatan tanpa judul';
+        }
+        $('noteEditorStatus').textContent = `Tersimpan · ${activeNote.updatedAt}`;
+      }
+
+      $('noteTitleInput').addEventListener('input', handleNoteEdit);
+      $('noteBodyInput').addEventListener('input', handleNoteEdit);
+
+      $('deleteNoteBtn').addEventListener('click', () => {
+        if (!activeNoteId) return;
+        notes = notes.filter((n) => n.id !== activeNoteId);
+        activeNoteId = notes.length ? notes[0].id : null;
+        saveNotes();
+        renderNotes();
+        showToast('Catatan dihapus.');
+      });
+
+      /* ----------------------------------------------------------------------
+         SETTINGS CONTROLS
+         ---------------------------------------------------------------------- */
+      $('profileSettingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = $('workspaceNameInput').value.trim();
+        if (!val) return;
+        profile.name = val;
+        saveProfile();
+        showToast('Nama workspace diperbarui.');
+      });
+
+      $('clearCompletedBtn').addEventListener('click', () => {
+        const beforeCount = tasks.length;
+        tasks = tasks.filter((t) => !t.done);
+        const removed = beforeCount - tasks.length;
+        saveTasks();
+        showToast(removed > 0 ? `${removed} tugas selesai dihapus.` : 'Tidak ada tugas selesai untuk dihapus.');
+      });
+
+      /* ----------------------------------------------------------------------
+         CREATE TASK MODAL & VALIDATION
+         ---------------------------------------------------------------------- */
+      const modalBackdrop = $('taskModalBackdrop');
+      const titleInput = $('inputTaskTitle');
+      const titleError = $('titleFieldError');
+
+      function openTaskModal() {
+        $('createTaskForm').reset();
+        titleError.classList.remove('show');
+        if (currentView === 'schedule' && selectedDateISO) {
+          $('inputTaskDue').value = selectedDateISO;
+        }
+        modalBackdrop.classList.add('show');
+        setTimeout(() => titleInput.focus(), 40);
+      }
+
+      function closeTaskModal() {
+        modalBackdrop.classList.remove('show');
+      }
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-open-task-modal]')) {
+          openTaskModal();
+        }
+      });
+
+      $('closeTaskModalBtn').addEventListener('click', closeTaskModal);
+      $('cancelTaskModalBtn').addEventListener('click', closeTaskModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeTaskModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('show')) {
+          closeTaskModal();
+        }
+      });
+
+      titleInput.addEventListener('input', () => {
+        if (titleInput.value.trim()) {
+          titleError.classList.remove('show');
+        }
+      });
+
+      $('createTaskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleVal = titleInput.value.trim();
+        if (!titleVal) {
+          titleError.classList.add('show');
+          titleInput.focus();
+          return;
+        }
+
+        tasks.unshift({
+          title: titleVal,
+          subject: $('inputTaskSubject').value.trim(),
+          due: $('inputTaskDue').value,
+          done: $('inputTaskStatus').value === 'done'
+        });
+
+        saveTasks();
+        closeTaskModal();
+        showToast('Tugas baru berhasil ditambahkan.');
+      });
+
+      /* ----------------------------------------------------------------------
+         SUPABASE AUTHENTICATION + CLOUD DATA
+         ---------------------------------------------------------------------- */
+      let authMode = 'login';
+      const authGate = $('supabaseAuthGate');
+      const authMessage = $('authMessage');
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        $('authHeading').textContent = mode === 'login' ? 'Masuk ke STUDYSPACE' : 'Buat akun STUDYSPACE';
+        $('authDescription').textContent = mode === 'login'
+          ? 'Masuk untuk menyimpan tugas dan catatan secara online.'
+          : 'Daftar dengan email untuk membuat ruang belajar pribadi.';
+        $('authSubmitBtn').textContent = mode === 'login' ? 'Masuk' : 'Daftar';
+        $('authModeBtn').textContent = mode === 'login' ? 'Daftar' : 'Kembali masuk';
+        $('authPassword').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+        authMessage.textContent = '';
+      }
+
+      async function loadCloudData() {
+        if (!currentUser || !supabaseClient) return;
+        const [taskResult, noteResult] = await Promise.all([
+          supabaseClient.from('studyspace_tasks').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }),
+          supabaseClient.from('studyspace_notes').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false })
+        ]);
+        if (taskResult.error || noteResult.error) {
+          showToast('Database belum bisa diakses. Periksa Data API dan RLS di Supabase.');
+          console.error(taskResult.error || noteResult.error);
+          return;
+        }
+        if (taskResult.data.length) {
+          tasks = taskResult.data.map((row) => ({ title: row.title, subject: row.subject || '', due: row.due_date || '', done: !!row.is_done }));
+          localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks));
+        } else if (tasks.length) {
+          // Pindahkan tugas lokal yang sudah ada ke akun pertama kali.
+          await saveTasks();
+        } else {
+          tasks = [];
+        }
+        if (noteResult.data.length) {
+          notes = noteResult.data.map((row) => ({
+            id: String(row.id), title: row.title, body: row.content || '',
+            updatedAt: new Date(row.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+          }));
+          localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+          activeNoteId = notes[0]?.id ?? null;
+        } else if (notes.length) {
+          await saveNotes();
+        } else {
+          notes = [];
+          activeNoteId = null;
+        }
+        renderAll();
+      }
+
+      function showSignedIn(user) {
+        currentUser = user;
+        authGate.classList.remove('show');
+        $('authAccountBtn').textContent = (user.email || 'Akun') + ' · Keluar';
+        $('authAccountBtn').classList.add('show');
+        loadCloudData();
+      }
+
+      $('authModeBtn').addEventListener('click', () => setAuthMode(authMode === 'login' ? 'signup' : 'login'));
+      $('supabaseAuthForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!supabaseClient) {
+          authMessage.textContent = 'Publishable Key belum dipasang di kode. Isi bagian SUPABASE_PUBLISHABLE_KEY terlebih dahulu.';
+          return;
+        }
+        const email = $('authEmail').value.trim();
+        const password = $('authPassword').value;
+        $('authSubmitBtn').disabled = true;
+        authMessage.textContent = 'Memproses...';
+        try {
+          const result = authMode === 'login'
+            ? await supabaseClient.auth.signInWithPassword({ email, password })
+            : await supabaseClient.auth.signUp({ email, password });
+          if (result.error) throw result.error;
+          if (result.data.session) {
+            showSignedIn(result.data.user);
+            showToast('Berhasil masuk.');
+          } else if (authMode === 'signup') {
+            authMessage.textContent = 'Pendaftaran berhasil. Periksa email untuk konfirmasi, lalu masuk.';
+          }
+        } catch (error) {
+          authMessage.textContent = error.message || 'Tidak bisa masuk. Coba lagi.';
+        } finally {
+          $('authSubmitBtn').disabled = false;
+        }
+      });
+
+      $('authAccountBtn').addEventListener('click', async () => {
+        if (!supabaseClient) return;
+        await supabaseClient.auth.signOut();
+        currentUser = null;
+        tasks = [];
+        notes = [];
+        activeNoteId = null;
+        renderAll();
+        $('authAccountBtn').classList.remove('show');
+        authGate.classList.add('show');
+        setAuthMode('login');
+      });
+
+      async function initializeSupabaseAuth() {
+        if (!supabaseClient) {
+          authGate.classList.add('show');
+          authMessage.textContent = 'Key belum dipasang. Isi SUPABASE_PUBLISHABLE_KEY di bagian JavaScript.';
+          return;
+        }
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session?.user) showSignedIn(session.user);
+        else authGate.classList.add('show');
+        supabaseClient.auth.onAuthStateChange((_event, sessionNow) => {
+          if (sessionNow?.user) showSignedIn(sessionNow.user);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         INITIALIZATION
+         ---------------------------------------------------------------------- */
+      function renderAll() {
+        renderProfile();
+        renderStatsAndTasks();
+        renderCalendars();
+        renderNotes();
+      }
+
+      $('headerDateText').textContent = today.toLocaleDateString('id-ID', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+
+      renderAll();
+      requestAnimationFrame(() => syncAllNavSliders(currentView, true));
+      initializeSupabaseAuth();
+    })();
+  </script>
+<script>(function(){var h=new Date().getHours(),g=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam',e=document.getElementById('overviewHeading');if(e)e.textContent=g+'.';})();</script>
+</body>
+</html>
